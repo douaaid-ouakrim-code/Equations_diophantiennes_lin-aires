@@ -1,0 +1,74 @@
+#include <stdio.h>
+
+// Fonction pour calculer le PGCD de deux entiers (algorithme d’Euclide)
+int pgcd(int a, int b) {
+    int temp;
+    while (b != 0) {
+        temp = b;
+        b = a % b;
+        a = temp;
+    }
+    return a;
+}
+
+// Fonction d’Euclide étendu : permet de trouver (x, y) tels que a*x + b*y = PGCD(a, b)
+int euclide_etendu(int a, int b, int *x, int *y) {
+    if (b == 0) {
+        *x = 1;
+        *y = 0;
+        return a;
+    }
+    int x1, y1;
+    int d = euclide_etendu(b, a % b, &x1, &y1);
+    *x = y1;
+    *y = x1 - (a / b) * y1;
+    return d;
+}
+
+int main() {
+    int a, b, c;      // Coefficients de l’équation
+    int d;            // PGCD de a et b
+    int x0, y0;       // Solution particulière (x₀, y₀)
+    int xp, yp;       // Solution ajustée pour c
+
+    // Étape 1 : Lecture des données
+    printf("=== Résolution de l’équation diophantienne ax + by = c ===\n\n");
+
+    printf("Entrez la valeur de a : ");
+    scanf("%d", &a);
+    printf("Entrez la valeur de b : ");
+    scanf("%d", &b);
+    printf("Entrez la valeur de c : ");
+    scanf("%d", &c);
+
+    // Étape 2 : Calcul du PGCD(a, b)
+    d = pgcd(a, b);
+    printf("\nPGCD(%d, %d) = %d\n", a, b, d);
+
+    // Étape 3 : Vérification d’existence de solution
+    if (c % d != 0) {
+        printf("➡️  Pas de solution entière, car %d ne divise pas %d.\n", d, c);
+        return 0;
+    }
+
+    printf("✅  Il existe des solutions entières.\n");
+
+    // Étape 4 : Trouver une solution particulière avec Euclide étendu
+    euclide_etendu(a, b, &x0, &y0);
+
+    // Ajustement pour l’équation ax + by = c (et non ax + by = d)
+    xp = x0 * (c / d);
+    yp = y0 * (c / d);
+
+    // Étape 5 : Affichage de la solution particulière
+    printf("\nSolution particulière : (xₚ, yₚ) = (%d, %d)\n", xp, yp);
+
+    // Étape 6 : Affichage de la solution générale
+    printf("\nSolution générale :\n");
+    printf("x = %d + (%d/%d) * k = %d + %d*k\n", xp, b, d, xp, b / d);
+    printf("y = %d - (%d/%d) * k = %d - %d*k\n", yp, a, d, yp, a / d);
+    printf("où k ∈ ℤ\n");
+
+    printf("\nProgramme terminé avec succès ✅\n");
+    return 0;
+}
